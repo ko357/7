@@ -1,0 +1,166 @@
+import React, { useState, useEffect } from 'react';
+import { RotateCcw, Smartphone, Moon, Sun, Trash2, SmartphoneIcon } from 'lucide-react';
+
+const App = () => {
+  // State management
+  const [count, setCount] = useState(0);
+  const [totalCount, setTotalCount] = useState(0);
+  const [dhikr, setDhikr] = useState('سبحان الله');
+  const [isVibrateOn, setIsVibrateOn] = useState(true);
+  const [message, setMessage] = useState('');
+  const [isDarkMode, setIsDarkMode] = useState(false);
+
+  // Dhikr options
+  const dhikrOptions = [
+    'سبحان الله',
+    'الحمد لله',
+    'الله أكبر',
+    'لا إله إلا الله',
+    'أستغفر الله',
+    'اللهم صلِ على محمد',
+    'لا حول ولا قوة إلا بالله',
+    'ذكر حر'
+  ];
+
+  // Logic: Handle Tap
+  const handleTap = () => {
+    setCount(prev => prev + 1);
+    setTotalCount(prev => prev + 1);
+
+    // Vibration API
+    if (isVibrateOn && navigator.vibrate) {
+      navigator.vibrate(50);
+    }
+  };
+
+  // Logic: Reset Current Count
+  const resetCurrent = () => {
+    setCount(0);
+    showMessage('تم تصفير العداد الحالي');
+  };
+
+  // Logic: Reset All
+  const resetAll = () => {
+    setCount(0);
+    setTotalCount(0);
+    showMessage('تم تصفير جميع العدادات');
+  };
+
+  // Logic: Show temporary message
+  const showMessage = (text) => {
+    setMessage(text);
+    setTimeout(() => setMessage(''), 2000);
+  };
+
+  // Handle Keyboard (Spacebar)
+  useEffect(() => {
+    const handleKeyDown = (e) => {
+      if (e.code === 'Space') {
+        e.preventDefault();
+        handleTap();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isVibrateOn]);
+
+  return (
+    <div className={`min-h-screen flex items-center justify-center transition-colors duration-500 p-4 ${isDarkMode ? 'bg-slate-900' : 'bg-[#e0e5ec]'}`}>
+      
+      <div className={`relative w-full max-w-sm p-8 rounded-[50px] text-center transition-all duration-500
+        ${isDarkMode 
+          ? 'bg-slate-800 shadow-[20px_20px_60px_#0f172a,-20px_-20px_60px_#1e293b]' 
+          : 'bg-[#e0e5ec] shadow-[20px_20px_60px_#bec3c9,-20px_-20px_60px_#ffffff]'
+        }`}>
+        
+        {/* Header Actions */}
+        <div className="flex justify-between mb-6">
+          <button 
+            onClick={() => setIsDarkMode(!isDarkMode)}
+            className={`p-3 rounded-full transition-all ${isDarkMode ? 'text-yellow-400 bg-slate-700 shadow-inner' : 'text-slate-600 bg-[#e0e5ec] shadow-[4px_4px_8px_#bec3c9,-4px_-4px_8px_#ffffff]'}`}
+          >
+            {isDarkMode ? <Sun size={20} /> : <Moon size={20} />}
+          </button>
+          <h1 className={`text-xl font-bold font-['Tajawal'] ${isDarkMode ? 'text-slate-200' : 'text-slate-700'}`}>السبحة الذكية</h1>
+          <button 
+            onClick={() => setIsVibrateOn(!isVibrateOn)}
+            className={`p-3 rounded-full transition-all ${isVibrateOn ? 'text-blue-500' : 'text-slate-400'} ${isDarkMode ? 'bg-slate-700 shadow-inner' : 'bg-[#e0e5ec] shadow-[4px_4px_8px_#bec3c9,-4px_-4px_8px_#ffffff]'}`}
+          >
+            <Smartphone size={20} className={!isVibrateOn ? 'opacity-30' : ''} />
+          </button>
+        </div>
+
+        {/* Dhikr Selector */}
+        <select 
+          value={dhikr}
+          onChange={(e) => { setDhikr(e.target.value); setCount(0); }}
+          className={`w-full p-3 rounded-2xl mb-6 outline-none font-['Tajawal'] transition-all
+            ${isDarkMode 
+              ? 'bg-slate-700 text-slate-200 border-none shadow-inner' 
+              : 'bg-[#e0e5ec] text-slate-600 shadow-[inset_2px_2px_5px_#bec3c9,inset_-2px_-2px_5px_#ffffff]'
+            }`}
+        >
+          {dhikrOptions.map(opt => <option key={opt} value={opt}>{opt}</option>)}
+        </select>
+
+        {/* Display Screen */}
+        <div className={`p-8 rounded-[35px] mb-8 transition-all
+          ${isDarkMode 
+            ? 'bg-slate-900 shadow-inner' 
+            : 'bg-[#d1d9e6] shadow-[inset_6px_6px_12px_#bec3c9,inset_-6px_-6px_12px_#ffffff]'
+          }`}>
+          <div className="font-['Amiri'] text-2xl mb-2 text-blue-500 min-h-[40px] flex items-center justify-center">
+            {dhikr}
+          </div>
+          <div className={`text-6xl font-bold tabular-nums ${isDarkMode ? 'text-white' : 'text-slate-800'}`}>
+            {count}
+          </div>
+        </div>
+
+        {/* Main Tap Button */}
+        <button
+          onClick={handleTap}
+          className={`w-40 h-40 rounded-full mx-auto flex items-center justify-center text-xl font-bold transition-all active:scale-95 select-none touch-none
+            ${isDarkMode 
+              ? 'bg-slate-800 text-slate-300 shadow-[10px_10px_20px_#0f172a,-10px_-10px_20px_#1e293b] active:shadow-inner' 
+              : 'bg-[#e0e5ec] text-slate-600 shadow-[9px_9px_16px_#bec3c9,-9px_-9px_16px_#ffffff] active:shadow-[inset_9px_9px_16px_#bec3c9,inset_-9px_-9px_16px_#ffffff]'
+            }`}
+        >
+          اضغط
+        </button>
+
+        {/* Footer Stats & Actions */}
+        <div className="flex justify-between items-center mt-10">
+          <button 
+            onClick={resetCurrent}
+            className={`p-3 rounded-full transition-all ${isDarkMode ? 'bg-slate-700 text-red-400' : 'bg-[#e0e5ec] text-slate-500 shadow-[4px_4px_8px_#bec3c9,-4px_-4px_8px_#ffffff]'}`}
+            title="تصفير العداد الحالي"
+          >
+            <RotateCcw size={20} />
+          </button>
+
+          <div className={`text-sm font-['Tajawal'] ${isDarkMode ? 'text-slate-400' : 'text-slate-500'}`}>
+            المجموع: <span className="font-bold">{totalCount}</span>
+          </div>
+
+          <button 
+            onClick={resetAll}
+            className={`p-3 rounded-full transition-all ${isDarkMode ? 'bg-slate-700 text-red-500' : 'bg-[#e0e5ec] text-slate-500 shadow-[4px_4px_8px_#bec3c9,-4px_-4px_8px_#ffffff]'}`}
+            title="حذف الكل"
+          >
+            <Trash2 size={20} />
+          </button>
+        </div>
+
+        {/* Toast Message */}
+        {message && (
+          <div className="fixed bottom-10 left-1/2 -translate-x-1/2 bg-slate-800 text-white px-6 py-2 rounded-full shadow-lg text-sm animate-bounce">
+            {message}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+};
+
+export default App;
